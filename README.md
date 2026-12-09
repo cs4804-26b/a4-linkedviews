@@ -28,6 +28,6 @@ I also expanded the original dataset to include Mega Evolutions and regional for
 
 ## Data Source
 
-The original dataset and visualization came from the following page. ([https://github.com/prajwalhendre/pokemon-generation-analysis](url)).
+The original dataset and visualization came from the following page. [https://github.com/prajwalhendre/pokemon-generation-analysis](url).
 
 The dataset was modified to remove irrelevant attributes and include Mega Evolutions and regional forms. Originally, there was a "forms" tab that included megas a regionals as part of the same pokemon, rather than having separate entries. For the purpose of these visualizations it was changed, and new entries were added. Data for additional forms was taken from Bulbapedia [https://bulbapedia.bulbagarden.net/wiki/Regional_form](url) and [https://bulbapedia.bulbagarden.net/wiki/Mega_Evolution](url), but also just my own memory of the series. The forms were also already listed in the original dataset, they were just placed differently. I did have to manually make sure all Legends Z-A Mega Evolutions were included, though, since they were not in the original dataset.
