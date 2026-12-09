@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pokémon: Types Introduced Per Generation</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body>
+    <h1>Pokémon: Types Introduced By Generation</h1>
+
+    <p>Click a type on the heatmap to update the bar chart. Drag across the bar chart to select generations.</p>
+
+    <div id="filters">
+        <label>
+            <input type="checkbox" class="filter" value="Is_Mega" checked>
+            Mega Evolutions
+        </label>
+
+        <label>
+            <input type="checkbox" class="filter" value="Is_Regional_Form" checked>
+            Regional Forms
+        </label>
+
+        <label>
+            <input type="checkbox" class="filter" value="Is_Legendary" checked>
+            Legendary
+        </label>
+
+        <label>
+            <input type="checkbox" class="filter" value="Is_Mythical" checked>
+            Mythical
+        </label>
+
+        <label>
+            <input type="checkbox" class="filter" value="Is_Ultra_Beast" checked>
+            Ultra Beasts
+        </label>
+
+        <select id="mode">
+            <option value="count">Count</option>
+            <option value="percent">Percentage</option>
+        </select>
+    </div>
+
+    <div id="visualizations">
+        <div id="heatmap"></div>
+        <div id="barchart"></div>
+    </div>
+
+    <p>Dual-type Pokémon are counted toward both types. Mega Evolutions and regional forms are counted in the generation in which they debuted. Typings reflect their modern classifications.</p>
+
+    <p>Darker cells represent higher values within the current filtered dataset.</p>
+
+    <script src="script.js"></script>
+</body>
+</html>

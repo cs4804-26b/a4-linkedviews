@@ -1,56 +1,33 @@
-OPTIONAL OPTIONAL OPTIONAL OPTIONAL OPTIONAL Assignment 4 - Brushing and Linking
-===
+# README
 
-The primary aim of this assignment is to showcase your **individual** skills at supporting interactive experiences with visualizations.
+## Visualization Link
 
-### Your Task
+[https://emilioburgos947.github.io/a4-linkedviews/](url)
 
-Your task is to craft a visualization with a dataset of your choosing, and to specifically support brushing and linking of some kind to support exploration through two or more views of the data.
+## Description
 
-By linked views, we mean:
+I wanted to explore how the distribution of Pokémon types has changed throughout all 9 Pokémon gens. I was having a conversation with my friend the other day about Pokemon and he brought up that there were an odd amount of Poison types in Gen 1. When I read the assignment description, this conversation came to mind and I thought it'd be interesting to see how types have been distributed across the course of the series. The heatmap displays how many Pokémon of each type were introduced in each generation, while the bar graph allows users to focus on a specific type and compare its distribution across generations.
 
-- Have at least two separate visualizations (likely separate SVGs), that visualize data, possibly with different techniques.
-- Linked views means that interacting in one updates the other, and vice versa. Think about the interaction flow that leads to good user experience and aligns with tasks you've identified.
+I also expanded the original dataset to include Mega Evolutions and regional forms, counting them separately based on the generation in which they were introduced. Some games, like Legends Arceus and Legends Z-A, don't actually add any Pokémon that aren't regional variants or Megas. However, these variants usually do have new typing compared to the original, and have different in-game uses, so it felt odd not to include them.
 
-Examples of linked views include:
-- A large central map or scatterplot, with ancillary histograms that can be used to filter-- perhaps time or other dimensions
+![Screenshot](screenshot.png)
 
+## Technical Achievements
 
-Incorporating a brief writeup with your visualization is a good idea.
-Communicate what the original vision was, what the major issues were, and what new things can be seen with your multiple linked views.
+- Used D3 to generate a heatmap (never used this before, but I think it looks really cool) and bar graph from a CSV dataset.
+- Implemented linking between the two visualizations. Clicking a type on the heatmap updates the bar graph, and brushing across the bar graph highlights the corresponding generations on the heatmap.
+- Implemented filters that allow users to include or exclude Mega Evolutions, regional forms, Legendary Pokémon, Mythical Pokémon, and Ultra Beasts. In common discussions, I notice that people often focus their discussions on specific types of Pokemon, and since I might also use this for personal use at some point, I wanted to add it.
+- Added the option to switch between counts and percentages, with both visualizations updating accordingly.
 
-### More on Linking Views
-One of the most powerful techniques for mitigating the shortcomings of a given visualization is to link it with other views.
+## Design Achievements
 
-Linking a map to a bar or scatterplot, for instance, may allow you to overcome the shortcomings of a map.
+- Used colors traditionally associated with each Pokémon type(I looked up the official hex codes for each type. I wasn't sure if there were official colors before this, but luckily there are), with the intensity of each color representing the number or percentage of Pokémon.
+- Made the bar graph have the color of the selected type and added an outline around the selected row on the heatmap.
+- Placed both visualizations next to each other so users can see how interacting with one affects the other.
+- Included percentages as an alternative to raw counts since some generations introduced significantly more Pokémon than others.
 
-In general, linking visualizations allows you to explore different parts of the data between views, and mitigates the shortcomings of a given view by pairing it with other views.
+## Data Source
 
-For this assignment, we want to see at least two linked views, in that interactions in one view updates the other, and vice versa. Many multiple views visualizations use more than two views, so consider such directions as possibilities for tech/design achievements. Be sure to think about what views work best for given tasks, and try to iterate/prototype if possible.
+The original dataset and visualization came from the following page. [https://github.com/prajwalhendre/pokemon-generation-analysis](url).
 
-Requirements
----
-
-0. Your code should be forked from the GitHub repo and linked using GitHub pages.
-1. Your project should load a dataset you found on the web from the vis you're remixing. You may extract the data by sight if necessary. Put this file in your repo.
-2. Your project should use d3 to build a visualization of the dataset. 
-3. Your writeup (readme.md in the repo) should contain the following:
-
-- Working link to the visualization hosted on gh-pages or other external sources.
-- Concise description and screenshot of your visualization.
-- Description of the technical achievements you attempted with this visualization.
-- Description of the design achievements you attempted with this visualization.
-
-4. Submit a pull request and name it as follow
-```
-a4-your Gh username-your first name-your lastname
-
-```
-
-Extra Links
----
-
-- https://observablehq.com/@philippkoytek/d3-part-3-brushing-and-linking
-- https://github.com/d3/d3-brush
-- https://observablehq.com/collection/@d3/d3-brush
-- https://observablehq.com/@d3/focus-context?collection=@d3/d3-brush
+The dataset was modified to remove irrelevant attributes and include Mega Evolutions and regional forms. Originally, there was a "forms" tab that included megas a regionals as part of the same pokemon, rather than having separate entries. For the purpose of these visualizations it was changed, and new entries were added. Data for additional forms was taken from Bulbapedia [https://bulbapedia.bulbagarden.net/wiki/Regional_form](url) and [https://bulbapedia.bulbagarden.net/wiki/Mega_Evolution](url), but also just my own memory of the series. The forms were also already listed in the original dataset, they were just placed differently. I did have to manually make sure all Legends Z-A Mega Evolutions were included, though, since they were not in the original dataset.
