@@ -1,4 +1,4 @@
-# Pokémon: Types Introduced By Generation
+# README
 
 ## Visualization Link
 
