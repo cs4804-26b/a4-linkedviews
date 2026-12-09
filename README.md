@@ -2,7 +2,7 @@
 
 ## Visualization Link
 
-([https://emilioburgos947.github.io/a4-linkedviews/](url))
+[https://emilioburgos947.github.io/a4-linkedviews/](url)
 
 ## Description
 
