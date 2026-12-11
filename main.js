@@ -44,6 +44,7 @@ const heatMap = _ => {
   // this resolution is about the same area as the other charts but square
   const width = 720, height = 720, margin = 50;
   const svg = d3.create("svg")
+    .attr("xmlns", "http://www.w3.org/2000/svg")
     .attr("width", width)
     .attr("height", height)
     .attr("viewBox", [0, 0, width, height])
@@ -86,7 +87,7 @@ const heatMap = _ => {
     .attr("rx", 8).attr("ry", 8);
   rotate.append("path")
     .attr("d", "M 3 9 L 9 3 L 15 9 H 12 A 7 7 0 0 0 21 18 V 15 L 27 21 L 21 27 V 24 A 12 12 0 0 1 6 9 Z")
-    .attr("fill", "black")
+    .attr("fill", "#222")
     .attr("transform", `translate(${10}, ${height - 40})`);
 
   svg.append("text")
@@ -121,6 +122,7 @@ const linePlot = _ => {
   // this resolution is 1/4 of 1920x1080 (half in each dimension)
   const width = 960, height = 540, margin = 50;
   const svg = d3.create("svg")
+    .attr("xmlns", "http://www.w3.org/2000/svg")
     .attr("width", width)
     .attr("height", height)
     .attr("viewBox", [0, 0, width, height])
@@ -173,6 +175,7 @@ const violinPlots = _ => {
   // this resolution is 1/4 of 1920x1080 (half in each dimension)
   const width = 960, height = 540, margin = 50;
   const svg = d3.create("svg")
+    .attr("xmlns", "http://www.w3.org/2000/svg")
     .attr("width", width)
     .attr("height", height)
     .attr("viewBox", [0, 0, width, height])
@@ -252,4 +255,22 @@ window.addEventListener("load", async _ => {
   });
   await loadAA("ile");
   render();
+  document.getElementById("download-heatmap").addEventListener("click", _ => {
+    const a = document.createElement("a");
+    a.href = "data:image/svg," + encodeURIComponent(document.getElementById("heatmap").outerHTML);
+    a.download = "" + aminoAcid + "-x" + columnA + "-x" + columnB + "-heatmap.svg";
+    a.click();
+  });
+  document.getElementById("download-lineplot").addEventListener("click", _ => {
+    const a = document.createElement("a");
+    a.href = "data:image/svg," + encodeURIComponent(document.getElementById("lineplot").outerHTML);
+    a.download = "" + aminoAcid + "-x" + columnA + "-angles.svg";
+    a.click();
+  });
+  document.getElementById("download-violins").addEventListener("click", _ => {
+    const a = document.createElement("a");
+    a.href = "data:image/svg," + encodeURIComponent(document.getElementById("violins").outerHTML);
+    a.download = "" + aminoAcid + "-violins.svg";
+    a.click();
+  });
 });
