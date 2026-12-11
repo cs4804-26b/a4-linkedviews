@@ -74,6 +74,20 @@ const heatMap = _ => {
     }
   }
 
+  const rotate = svg.append("g")
+    .on("click", _ => setActiveColumn(columnB));
+  rotate.append("rect")
+    .attr("fill", "lightgray")
+    .attr("x", 10)
+    .attr("y", height - 40)
+    .attr("width", 30)
+    .attr("height", 30)
+    .attr("rx", 8).attr("ry", 8);
+  rotate.append("path")
+    .attr("d", "M 3 9 L 9 3 L 15 9 H 12 A 7 7 0 0 0 21 18 V 15 L 27 21 L 21 27 V 24 A 12 12 0 0 1 6 9 Z")
+    .attr("fill", "black")
+    .attr("transform", `translate(${10}, ${height - 40})`);
+
   const xVis = d3.scaleLinear([0, 360], [margin, width - margin]);
   svg.append("g")
     .attr("transform", `translate(0, ${height - margin})`)
@@ -179,6 +193,7 @@ const violinPlots = _ => {
       .x1(d => hScale(-d.count))
       .y(d => yScale(d.angle));
     const violin = svg.append("g")
+      .attr("cursor", "pointer")
       .on("click", _ => setActiveColumn(x));
     // the transparent rect is for the sake of the event listener
     violin.append("rect")
