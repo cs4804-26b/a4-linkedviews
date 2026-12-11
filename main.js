@@ -88,6 +88,14 @@ const heatMap = _ => {
     .attr("fill", "black")
     .attr("transform", `translate(${10}, ${height - 40})`);
 
+  svg.append("text")
+    .attr("transform", `translate(${width / 2}, ${height - 10})`)
+    .text("Χ" + (columnA + 1));
+  svg.append("text")
+    .attr("transform", `translate(10, ${height / 2}) rotate(-90)`)
+    .text("Χ" + (columnB + 1));
+
+
   const xVis = d3.scaleLinear([0, 360], [margin, width - margin]);
   svg.append("g")
     .attr("transform", `translate(0, ${height - margin})`)
@@ -136,6 +144,10 @@ const linePlot = _ => {
   const line = d3.line()
     .x(d => xScale(d.angle))
     .y(d => yScale(d.count));
+
+  svg.append("text")
+    .attr("transform", `translate(${width / 2}, ${height - 10})`)
+    .text("Χ" + (columnA + 1));
 
   svg.append("path")
     .attr("fill", "none")
@@ -208,7 +220,7 @@ const violinPlots = _ => {
 
   svg.append("g")
     .attr("transform", `translate(0, ${height - margin})`)
-    .call(d3.axisBottom(xScale));
+    .call(d3.axisBottom(xScale).tickFormat(t => "Χ" + t));
   svg.append("g")
     .attr("transform", `translate(${margin}, 0)`)
     .call(d3.axisLeft(yScale));
