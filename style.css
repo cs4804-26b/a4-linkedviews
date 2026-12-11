@@ -1,0 +1,58 @@
+:root {
+  --made: #e8743b;
+  --miss: #4a6fa5;
+  --ink: #1d1d1f;
+  --muted: #6b6b70;
+  --line: #c9c4b8;
+  --bg: #faf8f4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px 32px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+h1 { margin: 0 0 4px; font-size: 28px; }
+h2 { margin: 0; font-size: 16px; }
+header p { margin: 0 0 12px; color: var(--muted); }
+.hint { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+
+.controls { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+select, button { font: inherit; padding: 4px 8px; }
+
+#stats { display: flex; gap: 28px; margin-bottom: 16px; }
+.stat b { display: block; font-size: 22px; }
+.stat span { font-size: 12px; color: var(--muted); }
+
+main { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.side { display: flex; flex-direction: column; gap: 24px; }
+.panel { background: white; border: 1px solid #e6e2d8; border-radius: 8px; padding: 14px 16px; }
+
+svg { user-select: none; }
+.court-line { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.shot { stroke-width: 1.2; transition: opacity 150ms; }
+.shot.made { fill: var(--made); stroke: none; opacity: .75; }
+.shot.miss { fill: none; stroke: var(--miss); opacity: .45; }
+.shot.off { opacity: .06; }
+
+.bar-bg { fill: #eeebe4; }
+.bar-att { fill: var(--made); opacity: .35; }
+.bar-made { fill: var(--made); }
+.bar-att.off, .bar-made.off { opacity: .1; }
+
+.fg-line { fill: none; stroke: var(--ink); stroke-width: 2; }
+.axis text { fill: var(--muted); font-size: 11px; }
+.axis path, .axis line { stroke: #d8d4ca; }
+.axis-label { fill: var(--muted); font-size: 11px; }
+
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
+.dot.made { background: var(--made); }
+.dot.miss { border: 1.5px solid var(--miss); }
+
+.selection { fill: #1d1d1f; fill-opacity: .06; stroke: #1d1d1f; stroke-dasharray: 3 3; }

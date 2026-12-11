@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shot Hunting: linked views of an NBA season</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body>
+  <header>
+    <h1>Shot Hunting</h1>
+    <p>Every shot one player took in the 2024&ndash;25 regular season. Drag on any chart to filter the others.</p>
+    <div class="controls">
+      <label>Player <select id="player"></select></label>
+      <button id="reset">Clear all brushes</button>
+    </div>
+    <div id="stats"></div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Where the shots came from</h2>
+      <p class="hint">Drag a box on the court</p>
+      <svg id="court"></svg>
+      <div class="legend">
+        <span><i class="dot made"></i> made</span>
+        <span><i class="dot miss"></i> missed</span>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel">
+        <h2>Shot distance</h2>
+        <p class="hint">Light bar = attempts, dark bar = makes. Drag to pick a range</p>
+        <svg id="hist"></svg>
+      </section>
+      <section class="panel">
+        <h2>Across the season</h2>
+        <p class="hint">Bars = attempts per week, line = FG%. Drag to pick dates</p>
+        <svg id="timeline"></svg>
+      </section>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>
