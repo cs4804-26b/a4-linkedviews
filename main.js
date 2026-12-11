@@ -68,8 +68,8 @@ const heatMap = _ => {
           .attr("fill", color(value))
           .attr("x", xScale(x))
           .attr("y", yScale(y))
-          .attr("width", xScale.bandwidth())
-          .attr("height", yScale.bandwidth());
+          .attr("width", xScale.bandwidth() + .5)
+          .attr("height", yScale.bandwidth() + .5);
       }
     }
   }
