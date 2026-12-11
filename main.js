@@ -74,6 +74,7 @@ const heatMap = _ => {
     }
   }
 
+  // the button to swap the angles being shown
   const rotate = svg.append("g")
     .on("click", _ => setActiveColumn(columnB));
   rotate.append("rect")
@@ -237,12 +238,16 @@ const render = _ => {
 };
 
 window.addEventListener("load", async _ => {
-  /** @type {HTMLSelectElement} */
   const select = document.getElementById("aaselect");
   select.selectedIndex = 8
-  select.addEventListener("change", async e => {
+  select.addEventListener("change", async _ => {
     await loadAA(select.value);
     aminoAcid = select.value;
+    columnA = 0;
+    columnB = 1;
+    const angles = data.get(aminoAcid);
+    if (angles.length === 1)
+      columnB = 0
     render();
   });
   await loadAA("ile");
