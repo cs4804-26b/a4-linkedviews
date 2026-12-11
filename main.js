@@ -33,12 +33,12 @@ const heatMap = _ => {
     console.error("No amino acid set!", aminoAcid);
     return;
   }
-  if (!data.get(aminoAcid).length > columnA) {
+  if (data.get(aminoAcid).length <= columnA) {
     console.error("Primary column isn't in the dataset!", aminoAcid, columnA)
     return;
   }
   // this one we expect to happen so we don't complain
-  if (!data.get(aminoAcid).length > columnB)
+  if (data.get(aminoAcid).length <= columnB)
     return;
 
   // this resolution is about the same area as the other charts but square
@@ -95,7 +95,6 @@ const heatMap = _ => {
     .attr("transform", `translate(10, ${height / 2}) rotate(-90)`)
     .text("Χ" + (columnB + 1));
 
-
   const xVis = d3.scaleLinear([0, 360], [margin, width - margin]);
   svg.append("g")
     .attr("transform", `translate(0, ${height - margin})`)
@@ -113,7 +112,7 @@ const linePlot = _ => {
     console.error("No amino acid set!", aminoAcid);
     return;
   }
-  if (!data.get(aminoAcid).length > columnA) {
+  if (data.get(aminoAcid).length <= columnA) {
     console.error("Primary column isn't in the dataset!", aminoAcid, columnA)
     return;
   }
@@ -229,12 +228,23 @@ const violinPlots = _ => {
 };
 
 const render = _ => {
-  document.getElementById("heatmap").replaceWith(heatMap().node());
-  document.getElementById("lineplot").replaceWith(linePlot().node());
-  document.getElementById("violins").replaceWith(violinPlots().node());
+  const h = heatMap();
+  if (h) document.getElementById("heatmap").replaceWith(h.node());
+  const l = linePlot();
+  if (l) document.getElementById("lineplot").replaceWith(l.node());
+  const v = violinPlots();
+  if (v) document.getElementById("violins").replaceWith(v.node());
 };
 
 window.addEventListener("load", async _ => {
+  /** @type {HTMLSelectElement} */
+  const select = document.getElementById("aaselect");
+  select.selectedIndex = 8
+  select.addEventListener("change", async e => {
+    await loadAA(select.value);
+    aminoAcid = select.value;
+    render();
+  });
   await loadAA("ile");
   render();
 });
