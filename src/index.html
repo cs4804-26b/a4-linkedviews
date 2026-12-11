@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>County health, linked</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+    <style>
+        body { margin: 0 auto; max-width: 1040px; padding: 24px; background: #f6f8f7; color: #17332f; font: 15px/1.5 "Trebuchet MS", system-ui, sans-serif; }
+        h1 { margin: 0 0 4px; }
+        .controls { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
+        select, button { font: inherit; max-width: 100%; }
+        .views { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; }
+        @media (max-width: 760px) { .views { grid-template-columns: 1fr; } }
+        svg { width: 100%; height: auto; display: block; overflow: visible; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        td, th { text-align: left; padding: 3px 8px; border-bottom: 1px solid #d5dfdc; }
+        .label { font-size: 13px; fill: #17332f; }
+    </style>
+</head>
+<body>
+<h1>County health, linked</h1>
+<p>Drag on any chart to select counties. Selections combine across charts. Click outside a selection box to clear it.</p>
+<div class="controls">
+    <label>Horizontal year span <select id="xm"></select></label>
+    <label>Vertical year span <select id="ym"></select></label>
+    <label>State <select id="st"></select></label>
+    <button id="reset">Clear selection</button>
+</div>
+<div class="views">
+    <svg id="scatter" viewBox="0 0 560 480" aria-label="Scatterplot of counties"></svg>
+    <div>
+        <svg id="hx" viewBox="0 0 380 230" aria-label="Histogram of horizontal measure"></svg>
+        <svg id="hy" viewBox="0 0 380 230" aria-label="Histogram of vertical measure"></svg>
+    </div>
+</div>
+<p id="status" aria-live="polite">Loading data…</p>
+<table id="list"></table>
+
+<script>
+    const M = {top: 24, right: 12, bottom: 44, left: 58};
+    const ON = "#087f6f", OFF = "#c5d0cd";
+
+    d3.csv('./County_Health_Rankings.csv').then(init).catch(err => {
+        console.error(err);
+        d3.select("#status").text("Could not load County_Health_Rankings.csv. Put it beside index.html and serve the folder over HTTP.");
+    });
+
+    function init(raw) {
+        // Keep county rows that have a value (county code 0 is a state or US total)
+        const rows = raw.filter(d => d["Measure name"] === "Violent crime rate" && +d["County code"] !== 0 && d["Raw value"] !== "");
+        // One row per county for each year span
+        const latest = d3.rollup(rows, v => v[0], d => d["Year span"], d => d.fipscode);
+
+        const spans = [...latest.keys()].sort();
+        for (const [id, def] of [["#xm", spans[0]], ["#ym", spans[spans.length - 1]]]) {
+            d3.select(id).selectAll("option").data(spans).join("option").text(d => d);
+            d3.select(id).property("value", def).on("change", build);
+        }
+        d3.select("#st").selectAll("option")
+            .data(["All states", ...new Set(rows.map(d => d.State))]).join("option").text(d => d);
+        d3.select("#st").on("change", () => update());
+
+        let data, update;
+        const ranges = {};   // active brushes, in data units
+        let clearBrushes = () => {};
+        d3.select("#reset").on("click", () => { d3.select("#st").property("value", "All states"); clearBrushes(); update(); });
+        build();
+
+        function build() {
+            const xSpan = d3.select("#xm").property("value"), ySpan = d3.select("#ym").property("value");
+            const xName = "Violent crime rate, " + xSpan, yName = "Violent crime rate, " + ySpan;
+            const ys = latest.get(ySpan);
+            data = Array.from(latest.get(xSpan), ([id, a]) => {
+                const b = ys.get(id);
+                return b && {id, county: a.County, state: a.State, x: +a["Raw value"], y: +b["Raw value"]};
+            }).filter(Boolean);
+            delete ranges.scatter; delete ranges.x; delete ranges.y;
+            d3.selectAll("svg").selectAll("*").remove();
+
+            // Scatterplot
+            const w = 560 - M.left - M.right, h = 480 - M.top - M.bottom;
+            const shared = d3.extent(data.flatMap(d => [d.x, d.y]));   // same scale on both axes
+            const x = d3.scaleLinear(shared, [0, w]).nice();
+            const y = d3.scaleLinear(shared, [h, 0]).nice();
+            const g = frame("#scatter", x, y, h, xName, yName);
+            g.append("line").attr("x1", 0).attr("y1", h).attr("x2", w).attr("y2", 0)
+                .attr("stroke", "#9fb1ad").attr("stroke-dasharray", "4 4");   // no change in rate
+            const dots = g.append("g").selectAll("circle").data(data).join("circle")
+                .attr("cx", d => x(d.x)).attr("cy", d => y(d.y)).attr("r", 2.5);
+
+            const sBrush = d3.brush().extent([[0, 0], [w, h]]).on("brush end", ({selection: s}) => {
+                if (s) ranges.scatter = [[x.invert(s[0][0]), x.invert(s[1][0])], [y.invert(s[1][1]), y.invert(s[0][1])]];
+                else delete ranges.scatter;
+                update();
+            });
+            const sG = g.append("g").call(sBrush);
+
+            // Hover: find the nearest dot without blocking the brush
+            const tree = d3.Delaunay.from(data, d => x(d.x), d => y(d.y));
+            const tip = sG.append("title");
+            sG.on("pointermove", e => {
+                const d = data[tree.find(...d3.pointer(e))];
+                if (d) tip.text(`${d.county}, ${d.state}\n${xName}: ${fmt(d.x)}\n${yName}: ${fmt(d.y)}`);
+            });
+
+            const hx = histogram("#hx", "x", xName, x.domain());
+            const hy = histogram("#hy", "y", yName, y.domain());
+            clearBrushes = () => { sG.call(sBrush.move, null); hx.clear(); hy.clear(); };
+
+            update = () => {
+                const state = d3.select("#st").property("value");
+                const inside = (v, r) => !r || (v >= r[0] && v <= r[1]);
+                const match = d => (state === "All states" || d.state === state) &&
+                    inside(d.x, ranges.x) && inside(d.y, ranges.y) &&
+                    (!ranges.scatter || (inside(d.x, ranges.scatter[0]) && inside(d.y, ranges.scatter[1])));
+                const sel = data.filter(match);
+                dots.attr("fill", d => match(d) ? ON : OFF).attr("fill-opacity", d => match(d) ? 0.65 : 0.35);
+                hx.draw(sel); hy.draw(sel);
+
+                d3.select("#status").text(sel.length
+                    ? `${sel.length} of ${data.length} counties selected. Median ${xName}: ${fmt(d3.median(sel, d => d.x))}. Median ${yName}: ${fmt(d3.median(sel, d => d.y))}.`
+                    : "No counties match. Widen or clear a selection.");
+                const top = d3.sort(sel, (a, b) => d3.descending(a.y, b.y)).slice(0, 10);
+                const table = [["County", "State", xName, yName], ...top.map(d => [d.county, d.state, fmt(d.x), fmt(d.y)])];
+                d3.select("#list").selectAll("tr").data(sel.length ? table : []).join("tr")
+                    .selectAll("td").data(d => d).join("td").text(d => d)
+                    .style("font-weight", function () { return this.parentNode.rowIndex ? null : "bold"; });
+            };
+            update();
+        }
+
+        function histogram(selector, key, name, domain) {
+            const w = 380 - M.left - M.right, h = 230 - M.top - M.bottom;
+            const x = d3.scaleLinear(domain, [0, w]);
+            const bin = d3.bin().value(d => d[key]).domain(domain).thresholds(x.ticks(30));
+            const all = bin(data);
+            const y = d3.scaleLinear([0, d3.max(all, b => b.length)], [h, 0]).nice();
+            const g = frame(selector, x, y, h, name, "Counties");
+            const bars = (bins, fill) => g.append("g").attr("fill", fill).selectAll("rect").data(bins).join("rect")
+                .attr("x", b => x(b.x0)).attr("width", b => Math.max(0, x(b.x1) - x(b.x0) - 1))
+                .attr("y", b => y(b.length)).attr("height", b => h - y(b.length));
+            bars(all, OFF);
+            const front = bars(all, ON);
+            const brush = d3.brushX().extent([[0, 0], [w, h]]).on("brush end", ({selection: s}) => {
+                if (s) ranges[key] = s.map(x.invert); else delete ranges[key];
+                update();
+            });
+            const bG = g.append("g").call(brush);
+            return {
+                clear: () => bG.call(brush.move, null),
+                draw: sel => front.data(bin(sel)).attr("y", b => y(b.length)).attr("height", b => h - y(b.length))
+            };
+        }
+
+        function frame(selector, x, y, h, xLabel, yLabel) {
+            const g = d3.select(selector).append("g").attr("transform", `translate(${M.left},${M.top})`);
+            g.append("g").attr("transform", `translate(0,${h})`).call(d3.axisBottom(x).ticks(6, "~s"));
+            g.append("g").call(d3.axisLeft(y).ticks(5, "~s"));
+            g.append("text").attr("class", "label").attr("x", 0).attr("y", h + 36).text(xLabel);
+            g.append("text").attr("class", "label").attr("x", -M.left).attr("y", -10).text(yLabel);
+            return g;
+        }
+    }
+
+    function fmt(v) { return d3.format(",.4~r")(v); }
+</script>
+</body>
+</html>
