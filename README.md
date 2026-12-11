@@ -1,56 +1,52 @@
-OPTIONAL OPTIONAL OPTIONAL OPTIONAL OPTIONAL Assignment 4 - Brushing and Linking
-===
+For this project, I created an interactive visualization that explores the relationship between hero pick rates, win rates, and ban rates in Marvel Rivals.
+The data was collected from the official Marvel Rivals hero list between November 13 and December 8, 2026. 
+The purpose of this visualization is to help players understand wether the most popular heroes are also the most successful heroes.
+Users can also compare statistics between PC and console.
+Another thing is that you can compare by quickplay and competitive stats 
 
-The primary aim of this assignment is to showcase your **individual** skills at supporting interactive experiences with visualizations.
+Scatterplot: shows the relationship between each hero's pick rate and win rate.
+In competitive, the size of each dot also represents ban rates.
 
-### Your Task
+<img width="660" height="599" alt="Screenshot 2026-12-11 at 1 20 30 AM" src="https://github.com/user-attachments/assets/060b2588-b71b-47a9-8899-92d77c673b16" />
 
-Your task is to craft a visualization with a dataset of your choosing, and to specifically support brushing and linking of some kind to support exploration through two or more views of the data.
+Line chart: Compares each hero's win rate across the four dropdown combinations of what platform and what game mode
 
-By linked views, we mean:
+<img width="470" height="361" alt="Screenshot 2026-12-11 at 1 20 43 AM" src="https://github.com/user-attachments/assets/282babbe-0ffb-4eb2-919a-20cafdbe6098" />
 
-- Have at least two separate visualizations (likely separate SVGs), that visualize data, possibly with different techniques.
-- Linked views means that interacting in one updates the other, and vice versa. Think about the interaction flow that leads to good user experience and aligns with tasks you've identified.
+Bar chart: shows the average win rate of each 3 roles: Vanguard, Duelist, and Strategist.
 
-Examples of linked views include:
-- A large central map or scatterplot, with ancillary histograms that can be used to filter-- perhaps time or other dimensions
+<img width="491" height="202" alt="Screenshot 2026-12-11 at 1 20 54 AM" src="https://github.com/user-attachments/assets/f5ccda5b-a89e-4b05-ae7b-1e2259cb4038" />
 
 
-Incorporating a brief writeup with your visualization is a good idea.
-Communicate what the original vision was, what the major issues were, and what new things can be seen with your multiple linked views.
+Technical Achievements:
+- Brushing and linking: click and drragging over an area of the scatterplot to select multiple heroes. Graphs update based on selected heroes
+- Interactive filtering between pc, console, comp, and quickplay and also filter the heroes by roles
+- Multiple views of graphs sharing the same choices of filters and updated in real time
+- hovering over a hero highlights that hero in both the scatterplot and line chart making it easier to see stats
+- I made it so that the js file calculates average win rate of each role on the current selection
+- users can also reset their filter selections
 
-### More on Linking Views
-One of the most powerful techniques for mitigating the shortcomings of a given visualization is to link it with other views.
+Design achievements:
+- colors: gray to represent any of the heroes by default, blue to show the selected heroes, lighter gray for unselected heroes.
+- in comp mode, larger dots represents heroes with higher ban rates, allowing users to compare the 3 stats within one scatterplot
+- consistent layout 
+- i got a dashed line representing a 50% win rate so users can see if heroes are below or above the cutoff
+- consistent colors, fonts, and formatting
+- clear labeled buttons so its pretty intuitive to change filters
 
-Linking a map to a bar or scatterplot, for instance, may allow you to overcome the shortcomings of a map.
 
-In general, linking visualizations allows you to explore different parts of the data between views, and mitigates the shortcomings of a given view by pairing it with other views.
+<img width="1438" height="771" alt="Screenshot 2026-12-11 at 1 21 09 AM" src="https://github.com/user-attachments/assets/bc580fc8-265d-4801-99d9-b3fe49755a37" />
 
-For this assignment, we want to see at least two linked views, in that interactions in one view updates the other, and vice versa. Many multiple views visualizations use more than two views, so consider such directions as possibilities for tech/design achievements. Be sure to think about what views work best for given tasks, and try to iterate/prototype if possible.
 
-Requirements
----
 
-0. Your code should be forked from the GitHub repo and linked using GitHub pages.
-1. Your project should load a dataset you found on the web from the vis you're remixing. You may extract the data by sight if necessary. Put this file in your repo.
-2. Your project should use d3 to build a visualization of the dataset. 
-3. Your writeup (readme.md in the repo) should contain the following:
+Remember Daredevil is the best hero 
 
-- Working link to the visualization hosted on gh-pages or other external sources.
-- Concise description and screenshot of your visualization.
-- Description of the technical achievements you attempted with this visualization.
-- Description of the design achievements you attempted with this visualization.
+<img width="250" height="250" alt="image" src="https://github.com/user-attachments/assets/73c796e4-4960-4b3c-8248-de6afa9a7332" />
 
-4. Submit a pull request and name it as follow
-```
-a4-your Gh username-your first name-your lastname
 
-```
 
-Extra Links
----
 
-- https://observablehq.com/@philippkoytek/d3-part-3-brushing-and-linking
-- https://github.com/d3/d3-brush
-- https://observablehq.com/collection/@d3/d3-brush
-- https://observablehq.com/@d3/focus-context?collection=@d3/d3-brush
+
+
+<img width="332" height="493" alt="Screenshot 2026-12-11 at 1 22 06 AM" src="https://github.com/user-attachments/assets/e79b9fd5-826f-459a-8eb5-ebe848f55776" />
+

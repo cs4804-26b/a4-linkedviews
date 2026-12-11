@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marvel Rivals: Hero Pick Rate vs. Win Rate</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Marvel Rivals: Hero Pick Rate vs. Win Rate</h1>
+  <p class="sub">Source: NetEase Hero Hot List, 2026-11-13 to 2026-12-08 UTC. Drag on the scatterplot to select heroes, click a role bar to filter by role, and hover any dot or line to trace a hero across views.</p>
+
+  <div class="ctl">
+    <span>Platform</span>
+    <button data-plat="pc">PC</button>
+    <button data-plat="co">Console</button>
+    <span>Mode</span>
+    <button data-mode="Q">Quickplay</button>
+    <button data-mode="C">Competitive</button>
+    <button id="reset">Reset selection</button>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h2>Pick rate vs. win rate</h2>
+      <svg id="scatter" viewBox="0 0 560 420"></svg>
+      <p id="note" class="small"></p>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h2>Win rate across all four sections</h2>
+        <svg id="slope" viewBox="0 0 420 300"></svg>
+      </div>
+      <div class="card">
+        <h2>Avg. win rate by role (current selection)</h2>
+        <svg id="bars" viewBox="0 0 420 150"></svg>
+      </div>
+    </div>
+  </div>
+  <p id="info"></p>
+  <div id="tip"></div>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
