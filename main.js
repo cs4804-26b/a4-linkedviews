@@ -1,33 +1,50 @@
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
 /** Map from residue names to their angles. @type {Map<string, number[]} */
-let data;
+let data = new Map();
 
-const loadData = _ => {};
+let aminoAcid = "ile";
+let columnA = 0;
+let columnB = 1;
+
+const loadAA = async aa => {
+  if (data.has(aa))
+    return data.get(aa);
+  const text = await d3.text("angles/" + aa + ".csv");
+  const csv = d3.csvParseRows(text);
+  const values = new Array(csv[0].length - 4);
+  for (let c = 0; c < values.length; ++c)
+    values[c] = new Array(csv.length);
+  for (let c = 0; c < values.length; ++c)
+    for (let r = 0; r < values[0].length; ++r)
+      values[c][r] = csv[r][c + 4];
+  data.set(aa, values);
+  return values;
+};
 
 const heatMap = (values) => {
+  // this resolution is about the same area as the other charts but square
   const width = 720, height = 720, margin = 50;
   const svg = d3.create("svg")
     .attr("width", width)
     .attr("height", height)
     .attr("viewbox", [0, 0, width, height]);
 
-  const data = new Array(72);
-  for (let i = 0; i < data.length; ++i)
-    data[i] = new Array(72).fill(0);
+  const map = new Array(72);
+  for (let i = 0; i < map.length; ++i)
+    map[i] = new Array(72).fill(0);
   for (const value of values)
-    data[Math.floor(value.a0 / 5)][Math.floor(value.a1 / 5)] += 1;
-  console.log(data)
+    map[Math.floor(value.a0 / 5)][Math.floor(value.a1 / 5)] += 1;
 
   const xScale = d3.scaleBand(new Array(72).keys(), [margin, width - margin]);
   const yScale = d3.scaleBand(new Array(72).keys(), [height - margin, margin]);
-  const color = d3.scaleSequential(d3.interpolateInferno).domain([d3.max(data, e => d3.max(e)), 0]);
-  const map = svg.append("g");
+  const color = d3.scaleSequential(d3.interpolateInferno).domain([d3.max(map, e => d3.max(e)), 0]);
+  const mapGroup = svg.append("g");
   for (let x = 0; x < 72; ++x) {
     for (let y = 0; y < 72; ++y) {
-      const value = data[x][y];
+      const value = map[x][y];
       if (value > 0) {
-        map.append("rect")
+        mapGroup.append("rect")
           .attr("fill", color(value))
           .attr("x", xScale(x))
           .attr("y", yScale(y))
@@ -49,15 +66,31 @@ const heatMap = (values) => {
   return svg;
 };
 
-const linePlot = (values, xScale, yScale) => {
+const linePlot = _ => {
   // this resolution is 1/4 of 1920x1080 (half in each dimension)
   const width = 960, height = 540, margin = 50;
   const svg = d3.create("svg")
     .attr("width", width)
     .attr("height", height)
     .attr("viewbox", [0, 0, width, height]);
-  xScale.range([margin, width - margin]);
-  yScale.range([height - margin, margin]);
+
+  const dataCol = data.get(aminoAcid)[columnA];
+  console.log("dataCol", dataCol);
+  const bin = d3.bin().domain([0, 360]).thresholds(72);
+
+  const bins = bin(dataCol);
+  console.log(bins)
+  const values = new Array(bins.length);
+  for (let i = 0; i < values.length; ++i) {
+    values[i] = {
+      count: bins[i].length,
+      angle: i * 5,
+    };
+  }
+  console.log(values)
+
+  const xScale = d3.scaleLinear([0, 360], [margin, width - margin])
+  const yScale = d3.scaleLinear([0, d3.max(values, d => d.count)], [height - margin, margin]);
 
   const line = d3.line()
     .x(d => xScale(d.angle))
@@ -79,6 +112,7 @@ const linePlot = (values, xScale, yScale) => {
 };
 
 const boxPlots = (values, yScale) => {
+  // this resolution is 1/4 of 1920x1080 (half in each dimension)
   const width = 960, height = 540, margin = 50;
   const svg = d3.create("svg")
     .attr("width", width)
@@ -135,8 +169,8 @@ const boxPlots = (values, yScale) => {
   return svg;
 };
 
-window.addEventListener("load", _ => {
-  data = loadData();
+window.addEventListener("load", async _ => {
+  await loadAA("ile");
 
   {
     const dummyHeat = new Array(10000);
