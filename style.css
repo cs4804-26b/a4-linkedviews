@@ -11,6 +11,18 @@ main {
   justify-items: center;
 }
 
+.selectwrap {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin: 2rem;
+  font-size: 2rem;
+}
+
+select {
+  font: 2rem monospace;
+}
+
 #heatmap {
   grid-row-start: 1;
   grid-row-end: 3;
