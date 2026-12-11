@@ -28,8 +28,12 @@ Every shot a player took in the 2024–25 NBA regular season, split across three
 - One shared color scheme and a summary stats bar tying all three views together.
  
 ## Writeup
-**Original vision:** _(what you set out to show)_
- 
-**Issues I ran into:** _(e.g. coordinate units in the raw data, keeping axes stable, brushes fighting each other)_
- 
-**What the linked views reveal:** _(2 or 3 findings, e.g. "Brushing Curry's corner threes shows his percentage there dropped after the All Star break")_
+**Original vision:** I wanted to take a basic static shot chart and make it answer more than "where." By linking the court to a distance histogram and a season timeline, you can ask when and how far too, and slice by any of them at once.
+
+**Issues I ran into:** The raw data's court coordinates didn't line up with the hoop, so I had to shift everything so the hoop sits at (0, 0) in feet. Getting the brushes to stack without fighting each other took some work. Each view filters by the other two brushes but only dims its own selection. I also fixed the axes to each player's full season so they don't jump around while brushing. One small one: on Windows, `.gitignore` written with `echo` didn't work, so the big CSV almost got committed.
+
+**What the linked views reveal:**
+- Devin Booker shoots 46.1% overall but 54.2% inside the arc. One brush on the court makes that gap obvious.
+- Booker's histogram spikes at 25 to 27 ft but is almost empty at 22 to 23 ft, so he barely takes corner threes.
+- Shai Gilgeous Alexander's distance histogram has a second bump around 12 to 14 ft that most players don't have. That's his midrange game showing up clearly.
+- The timeline shows gaps where a player missed games, and brushing before vs after lets you compare how they shot coming back.
