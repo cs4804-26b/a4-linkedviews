@@ -1,0 +1,24 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  display: grid;
+  grid-template-columns: 1fr 1.333fr;
+  align-items: center;
+  justify-items: center;
+}
+
+#heatmap {
+  grid-row-start: 1;
+  grid-row-end: 3;
+  width: 40vw;
+  height: auto;
+}
+
+#lineplot, #violins {
+  width: 56vw;
+  height: auto;
+}

@@ -46,7 +46,7 @@ const heatMap = _ => {
   const svg = d3.create("svg")
     .attr("width", width)
     .attr("height", height)
-    .attr("viewbox", [0, 0, width, height])
+    .attr("viewBox", [0, 0, width, height])
     .attr("id", "heatmap");
 
   const angles = data.get(aminoAcid);
@@ -115,7 +115,7 @@ const linePlot = _ => {
   const svg = d3.create("svg")
     .attr("width", width)
     .attr("height", height)
-    .attr("viewbox", [0, 0, width, height])
+    .attr("viewBox", [0, 0, width, height])
     .attr("id", "lineplot");
 
   const dataCol = data.get(aminoAcid)[columnA];
@@ -163,7 +163,7 @@ const violinPlots = _ => {
   const svg = d3.create("svg")
     .attr("width", width)
     .attr("height", height)
-    .attr("viewbox", [0, 0, width, height])
+    .attr("viewBox", [0, 0, width, height])
     .attr("id", "violins");
 
   const angles = data.get(aminoAcid);
