@@ -1,74 +1,43 @@
-# Assignment 4 - Brushing and Linking
+[https://simirian.github.io/a4-linkedviews](https://simirian.github.io/a4-linkedviews)
 
-The primary aim of this assignment is to showcase your **individual** skills at
-supporting interactive experiences with visualizations.
+![A screenshot of the visualizations.](screenshot.png)
 
-## Your Task
+# The Thing
 
-Your task is to craft a visualization with a dataset of your choosing, and to
-specifically support brushing and linking of some kind to support exploration
-through two or more views of the data.
+This is a collection of three different visualizations from my MQP, which show
+angle combinations which represent amino acid side chain conformations. The
+three charts are a heatmap which shows a pairwise comparison of two different
+angles, a line plot which shows a single angle in detail, and a set of violin
+plots which give an overview of every angle in the selected residue.
 
-By linked views, we mean:
+The residue can be selected with the dropdown at the top of the page. Clicking
+one of the violin plots will change the other charts so that the one you just
+clicked is on the x-axis of the heatmap and the former x-axis migratese to the
+y-axis. The line plot will also show the most recently-clicked angle. Clicking
+the rotation arrow in the corner of the heatmap will swap the angles which will
+mirror the heatmap across `y = x` and update the detail line plot.
 
-- Have at least two separate visualizations (likely separate SVGs), that
-  visualize data, possibly with different techniques.
-- Linked views means that interacting in one updates the other, and vice versa.
-  Think about the interaction flow that leads to good user experience and aligns
-  with tasks you've identified.
+# Achievements
 
-Examples of linked views include:
+The main technical and design achievement I compelted in this assignment is
+making an actually useful visualization which might end up as a part of my MQP.
+We currently have a way of generating plots like these, but it's slow and
+requires using the command line repeatedly, so it's impractical. This updates
+live and makes it really easy to explore our data, which makes it very valuable.
 
-- A large central map or scatterplot, with ancillary histograms that can be used
-  to filter– perhaps time or other dimensions
+An additional achievement is that there are three different views which are
+linked which all update with different data sets (different residues), and the
+images can be downloaded at the user's request. This makes it an actually
+practical visualization tool.
 
-Incorporating a brief writeup with your visualization is a good idea.
-Communicate what the original vision was, what the major issues were, and what
-new things can be seen with your multiple linked views.
+# Future Direction
 
-## More on Linking Views
-
-One of the most powerful techniques for mitigating the shortcomings of a given
-visualization is to link it with other views.
-
-Linking a map to a bar or scatterplot, for instance, may allow you to overcome
-the shortcomings of a map.
-
-In general, linking visualizations allows you to explore different parts of the
-data between views, and mitigates the shortcomings of a given view by pairing it
-with other views.
-
-For this assignment, we want to see at least two linked views, in that
-interactions in one view updates the other, and vice versa. Many multiple views
-visualizations use more than two views, so consider such directions as
-possibilities for tech/design achievements. Be sure to think about what views
-work best for given tasks, and try to iterate/prototype if possible.
-
-## Requirements
-
-0. Your code should be forked from the GitHub repo and linked using GitHub
-   pages.
-1. Your project should load a dataset you found on the web from the vis you're
-   remixing. You may extract the data by sight if necessary. Put this file in
-   your repo.
-2. Your project should use d3 to build a visualization of the dataset. 
-3. Your writeup (readme.md in the repo) should contain the following:
-    - Working link to the visualization hosted on gh-pages or other external
-      sources.
-    - Concise description and screenshot of your visualization.
-    - Description of the technical achievements you attempted with this
-      visualization.
-    - Description of the design achievements you attempted with this
-      visualization.
-4. Submit a pull request and name it as follow
-
-```
-a4-your Gh username-your first name-your lastname
-```
-
-## Extra Links
-
-- https://observablehq.com/@philippkoytek/d3-part-3-brushing-and-linking
-- https://github.com/d3/d3-brush
-- https://observablehq.com/collection/@d3/d3-brush
-- https://observablehq.com/@d3/focus-context?collection=@d3/d3-brush
+I wanted to somehow incorporate an actual view of the residue and the side chain
+as an additional, fourth linked view, but I did not have enough time. (I had to
+do this in ~6 hours.) It also would have been nice to be able to select certain
+angles and areas of the charts to get more informaiton about them, and it would
+have been especially cool if I figured out a way to incorporate the other
+columns of the data set like the nanosecond computation time for each residue or
+the energy of each set of angles. I think the most interesting of these would be
+a rendering of the residue sidechain as a sort of semitransparent treemap with
+all the dihedral bonds rotated across every configuration in the data set.
