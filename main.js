@@ -17,12 +17,24 @@ const loadAA = async aa => {
     values[c] = new Array(csv.length);
   for (let c = 0; c < values.length; ++c)
     for (let r = 0; r < values[0].length; ++r)
-      values[c][r] = csv[r][c + 4];
+      values[c][r] = +csv[r][c + 4];
   data.set(aa, values);
   return values;
 };
 
-const heatMap = (values) => {
+const heatMap = _ => {
+  if (!data.has(aminoAcid)) {
+    console.error("No amino acid set!", aminoAcid);
+    return;
+  }
+  if (!data.get(aminoAcid).length > columnA) {
+    console.error("Primary column isn't in the dataset!", aminoAcid, columnA)
+    return;
+  }
+  // this one we expect to happen so we don't complain
+  if (!data.get(aminoAcid).length > columnB)
+    return;
+
   // this resolution is about the same area as the other charts but square
   const width = 720, height = 720, margin = 50;
   const svg = d3.create("svg")
@@ -30,14 +42,15 @@ const heatMap = (values) => {
     .attr("height", height)
     .attr("viewbox", [0, 0, width, height]);
 
+  const angles = data.get(aminoAcid);
   const map = new Array(72);
   for (let i = 0; i < map.length; ++i)
     map[i] = new Array(72).fill(0);
-  for (const value of values)
-    map[Math.floor(value.a0 / 5)][Math.floor(value.a1 / 5)] += 1;
+  for (let i = 0; i < angles[0].length; ++i)
+    map[Math.floor(angles[columnA][i] / 5)][Math.floor(angles[columnB][i] / 5)] += 1;
 
-  const xScale = d3.scaleBand(new Array(72).keys(), [margin, width - margin]);
-  const yScale = d3.scaleBand(new Array(72).keys(), [height - margin, margin]);
+  const xScale = d3.scaleBand(new Array(72).keys(), [width - margin, margin]);
+  const yScale = d3.scaleBand(new Array(72).keys(), [margin, height - margin]);
   const color = d3.scaleSequential(d3.interpolateInferno).domain([d3.max(map, e => d3.max(e)), 0]);
   const mapGroup = svg.append("g");
   for (let x = 0; x < 72; ++x) {
@@ -67,6 +80,15 @@ const heatMap = (values) => {
 };
 
 const linePlot = _ => {
+  if (!data.has(aminoAcid)) {
+    console.error("No amino acid set!", aminoAcid);
+    return;
+  }
+  if (!data.get(aminoAcid).length > columnA) {
+    console.error("Primary column isn't in the dataset!", aminoAcid, columnA)
+    return;
+  }
+
   // this resolution is 1/4 of 1920x1080 (half in each dimension)
   const width = 960, height = 540, margin = 50;
   const svg = d3.create("svg")
@@ -75,11 +97,9 @@ const linePlot = _ => {
     .attr("viewbox", [0, 0, width, height]);
 
   const dataCol = data.get(aminoAcid)[columnA];
-  console.log("dataCol", dataCol);
   const bin = d3.bin().domain([0, 360]).thresholds(72);
 
   const bins = bin(dataCol);
-  console.log(bins)
   const values = new Array(bins.length);
   for (let i = 0; i < values.length; ++i) {
     values[i] = {
@@ -87,7 +107,6 @@ const linePlot = _ => {
       angle: i * 5,
     };
   }
-  console.log(values)
 
   const xScale = d3.scaleLinear([0, 360], [margin, width - margin])
   const yScale = d3.scaleLinear([0, d3.max(values, d => d.count)], [height - margin, margin]);
