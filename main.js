@@ -22,6 +22,12 @@ const loadAA = async aa => {
   return values;
 };
 
+const setActiveColumn = column => {
+  columnB = columnA;
+  columnA = column;
+  render();
+};
+
 const heatMap = _ => {
   if (!data.has(aminoAcid)) {
     console.error("No amino acid set!", aminoAcid);
@@ -40,7 +46,8 @@ const heatMap = _ => {
   const svg = d3.create("svg")
     .attr("width", width)
     .attr("height", height)
-    .attr("viewbox", [0, 0, width, height]);
+    .attr("viewbox", [0, 0, width, height])
+    .attr("id", "heatmap");
 
   const angles = data.get(aminoAcid);
   const map = new Array(72);
@@ -94,7 +101,8 @@ const linePlot = _ => {
   const svg = d3.create("svg")
     .attr("width", width)
     .attr("height", height)
-    .attr("viewbox", [0, 0, width, height]);
+    .attr("viewbox", [0, 0, width, height])
+    .attr("id", "lineplot");
 
   const dataCol = data.get(aminoAcid)[columnA];
   const bin = d3.bin().domain([0, 360]).thresholds(72);
@@ -130,52 +138,57 @@ const linePlot = _ => {
   return svg;
 };
 
-const boxPlots = (values, yScale) => {
+const violinPlots = _ => {
+  if (!data.has(aminoAcid)) {
+    console.error("No amino acid set!", aminoAcid);
+    return;
+  }
+
   // this resolution is 1/4 of 1920x1080 (half in each dimension)
   const width = 960, height = 540, margin = 50;
   const svg = d3.create("svg")
     .attr("width", width)
     .attr("height", height)
-    .attr("viewbox", [0, 0, width, height]);
-  const xScale = d3.scaleBand([0, 1, 2], [margin, width - margin]).padding(0.5);
-  yScale.range([height - margin, margin]);
+    .attr("viewbox", [0, 0, width, height])
+    .attr("id", "violins");
 
-  for (let i = 0; i < values.length; ++i) {
-    const dist = values[i]
-    const q05 = d3.quantile(dist, 0.05),
-      q25 = d3.quantile(dist, 0.25),
-      q50 = d3.quantile(dist, 0.50),
-      q75 = d3.quantile(dist, 0.75),
-      q95 = d3.quantile(dist, 0.95);
-    const g = svg.append("g")
-    // box
-    g.append("rect")
-      .attr("fill", "lightblue")
+  const angles = data.get(aminoAcid);
+  const xScale = d3.scaleBand([...angles.keys()], [margin, width - margin]).padding(0.2);
+  const yScale = d3.scaleLinear([0, 360], [height - margin, margin]);
+
+  for (let x = 0; x < angles.length; ++x) {
+    const angle = angles[x];
+    const bin = d3.bin().domain([0, 360]).thresholds(72);
+    const bins = bin(angle);
+    const values = new Array(bins.length);
+    for (let i = 0; i < values.length; ++i) {
+      values[i] = {
+        count: bins[i].length,
+        angle: i * 5,
+      };
+    }
+    const hScale = d3.scaleLinear()
+      .domain([d3.max(values, d => d.count), -d3.max(values, d => d.count)])
+      .range([xScale(x), xScale(x) + xScale.bandwidth()]);
+    const left = d3.area()
+      .x0(hScale(0) + 0.5)
+      .x1(d => hScale(d.count))
+      .y(d => yScale(d.angle));
+    const right = d3.area()
+      .x0(hScale(0) - 0.5)
+      .x1(d => hScale(-d.count))
+      .y(d => yScale(d.angle));
+    const violin = svg.append("g")
+      .on("click", _ => setActiveColumn(x));
+    // the transparent rect is for the sake of the event listener
+    violin.append("rect")
+      .attr("fill", "transparent")
+      .attr("x", xScale(x))
+      .attr("y", margin)
       .attr("width", xScale.bandwidth())
-      .attr("height", yScale(q25) - yScale(q75))
-      .attr("x", xScale(i))
-      .attr("y", yScale(q75));
-    // median
-    g.append("line")
-      .attr("stroke", "black")
-      .attr("x1", xScale(i))
-      .attr("y1", yScale(q50))
-      .attr("x2", xScale(i) + xScale.bandwidth())
-      .attr("y2", yScale(q50));
-    // top
-    g.append("line")
-      .attr("stroke", "black")
-      .attr("x1", xScale(i) + xScale.bandwidth() / 2)
-      .attr("y1", yScale(q95))
-      .attr("x2", xScale(i) + xScale.bandwidth() / 2)
-      .attr("y2", yScale(q75))
-    // bottom
-    g.append("line")
-      .attr("stroke", "black")
-      .attr("x1", xScale(i) + xScale.bandwidth() / 2)
-      .attr("y1", yScale(q05))
-      .attr("x2", xScale(i) + xScale.bandwidth() / 2)
-      .attr("y2", yScale(q25))
+      .attr("height", height - 2 * margin);
+    violin.append("path").attr("d", left(values)).attr("fill", "lightblue");
+    violin.append("path").attr("d", right(values)).attr("fill", "lightblue");
   }
 
   svg.append("g")
@@ -188,42 +201,13 @@ const boxPlots = (values, yScale) => {
   return svg;
 };
 
+const render = _ => {
+  document.getElementById("heatmap").replaceWith(heatMap().node());
+  document.getElementById("lineplot").replaceWith(linePlot().node());
+  document.getElementById("violins").replaceWith(violinPlots().node());
+};
+
 window.addEventListener("load", async _ => {
   await loadAA("ile");
-
-  {
-    const dummyHeat = new Array(10000);
-    for (let i = 0; i < dummyHeat.length; ++i) {
-      dummyHeat[i] = {
-        a0: 360 * Math.random() ** .5,
-        a1: 360 * Math.random() ** .5,
-      }
-    }
-
-    document.body.appendChild(heatMap(dummyHeat).node())
-  }
-
-  {
-    const dummyBox = [
-      new Array(100),
-      new Array(100),
-      new Array(100),
-    ];
-    for (let i = 0; i < dummyBox.length; ++i)
-      for (let j = 0; j < dummyBox[0].length; ++j)
-        dummyBox[i][j] = Math.random() ** (i / 2 + .5) * 180;
-
-    const dy = d3.scaleLinear().domain([0, 180]);
-    document.body.appendChild(boxPlots(dummyBox, dy).node());
-  }
-
-  {
-    const dummyLine = new Array(72);
-    for (let i = 0; i < 72; ++i)
-      dummyLine[i] = { count: Math.floor(Math.random() * 1234), angle: i * 5 };
-
-    const dx = d3.scaleLinear().domain([0, 360]);
-    const dy = d3.scaleLinear().domain([0, d3.max(dummyLine, d => d.count)]);
-    document.body.appendChild(linePlot(dummyLine, dx, dy).node());
-  }
+  render();
 });
