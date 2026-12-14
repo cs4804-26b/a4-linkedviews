@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignment 4 - Brushing & Linking</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --spotify: #1db954;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      max-width: 1180px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 14px;
+    }
+    h1 { margin: 0 0 6px 0; font-size: 1.5rem; }
+    p.subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    button#reset-btn {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button#reset-btn:hover { background: #475569; }
+    .dashboard {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+    }
+    .panel {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .panel h2 { margin: 0 0 4px 0; font-size: 1.05rem; }
+    .panel .hint { margin: 0 0 12px 0; font-size: 0.82rem; color: var(--muted); }
+    .axis text { fill: var(--muted); font-size: 11px; }
+    .axis path, .axis line { stroke: #475569; }
+    .grid line { stroke: #334155; stroke-dasharray: 2,2; }
+    .selection {
+      fill: var(--spotify);
+      fill-opacity: 0.18;
+      stroke: var(--spotify);
+      stroke-width: 1.5px;
+    }
+    .stats-bar {
+      max-width: 1180px;
+      margin: 18px auto 0 auto;
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid #475569;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--text);
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    @media (max-width: 920px) {
+      .dashboard { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Spotify Tracks: Tempo, Valence & Genre Explorer</h1>
+    <p class="subtitle">Brush either SVG to cross-filter</p>
+  </div>
+  <button id="reset-btn">Reset Brushes</button>
+</header>
+
+<div class="dashboard">
+  <div class="panel">
+    <h2>View 1: Tempo (BPM) vs. Valence (2D Brush)</h2>
+    <p class="hint">Drag a rectangle to select tracks by tempo and musical mood/valence (0 = somber, 1 = upbeat)</p>
+    <svg id="scatter-svg" width="620" height="400"></svg>
+  </div>
+
+  <div class="panel">
+    <h2>View 2: Track Count by Genre (1D Horizontal Brush)</h2>
+    <p class="hint">Drag horizontally across genre bars to highlight tracks from those genres in the scatterplot</p>
+    <svg id="bar-svg" width="480" height="400"></svg>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div><strong>Selected Tracks:</strong> <span id="stat-count">0</span> / <span id="stat-total">0</span></div>
+  <div><strong>Avg Tempo:</strong> <span id="stat-tempo">0.0</span> BPM</div>
+  <div><strong>Avg Valence:</strong> <span id="stat-valence">0.00</span></div>
+  <div><strong>Avg Popularity:</strong> <span id="stat-pop">0.0</span></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script src="visualizations.js"></script>
+</body>
+</html>
